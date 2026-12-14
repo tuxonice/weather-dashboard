@@ -28,7 +28,7 @@ final class StationObservation
     }
 
     /**
-     * @param array<string, mixed> $raw
+     * @param array<array-key, mixed> $raw
      */
     public static function fromArray(array $raw): self
     {
@@ -62,7 +62,7 @@ final class StationObservation
 
     private static function float(mixed $v): ?float
     {
-        if ($v === null || $v === '') {
+        if (!is_scalar($v) || $v === '') {
             return null;
         }
         $f = (float) $v;
@@ -72,7 +72,7 @@ final class StationObservation
 
     private static function int(mixed $v): ?int
     {
-        if ($v === null || $v === '') {
+        if (!is_scalar($v) || $v === '') {
             return null;
         }
         // Wind direction 0 means "no wind" — keep it as 0, not null.

@@ -43,7 +43,7 @@ final class WarningController
     public function index(Request $request): Response
     {
         $locale = $request->getLocale();
-        $urlDay = strtolower((string) $request->attributes->get('day', 'today'));
+        $urlDay = strtolower($request->attributes->getString('day', 'today'));
 
         $dayKey = 'today';
         foreach (self::DAY_META as $key => $meta) {

@@ -126,15 +126,17 @@ final class ContainerFactory
             ->addMethodCall('addGlobal', ['app_debug', $debug]);
 
         // Contact email shown in the footer. Configured in .env; empty hides the link.
+        $operatorEmail = $_ENV['APP_OPERATOR_EMAIL'] ?? $_SERVER['APP_OPERATOR_EMAIL'] ?? '';
         $container->getDefinition('twig')
-            ->addMethodCall('addGlobal', ['operator_email', (string) ($_ENV['APP_OPERATOR_EMAIL'] ?? $_SERVER['APP_OPERATOR_EMAIL'] ?? '')]);
+            ->addMethodCall('addGlobal', ['operator_email', is_string($operatorEmail) ? $operatorEmail : '']);
 
         // --- IPMA client (cached PSR-16 filesystem connector) ---------------
         // The library's `Ipma*::create*Api()` factories now accept a PSR-16
         // cache directly; only repositories that bypass those factories
         // (e.g. `StationObservationRepository` calling `fetchData()` on a
         // not-yet-wrapped endpoint) still need the full connector.
-        $cacheTtl = (int) ($_ENV['CACHE_TTL_SECONDS'] ?? $_SERVER['CACHE_TTL_SECONDS'] ?? 1800);
+        $ttl = $_ENV['CACHE_TTL_SECONDS'] ?? $_SERVER['CACHE_TTL_SECONDS'] ?? null;
+        $cacheTtl = is_scalar($ttl) ? (int) $ttl : 1800;
 
         $container->register(CacheInterface::class, CacheInterface::class)
             ->setFactory([IpmaConnectorFactory::class, 'createCache'])

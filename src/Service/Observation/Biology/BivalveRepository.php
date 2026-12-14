@@ -47,11 +47,42 @@ final class BivalveRepository
     public static function interdictions(MolluscFeature $feature): array
     {
         $raw = $feature->raw();
-        $interdictions = $raw['properties']['interdictions'] ?? [];
+        $properties = $raw['properties'] ?? null;
+        $interdictions = is_array($properties) ? ($properties['interdictions'] ?? null) : null;
+        if (!is_array($interdictions)) {
+            $interdictions = [];
+        }
 
         return [
-            'open' => array_values($interdictions['open'] ?? []),
-            'close' => array_values($interdictions['close'] ?? []),
+            'open' => self::speciesList($interdictions['open'] ?? null),
+            'close' => self::speciesList($interdictions['close'] ?? null),
         ];
+    }
+
+    /**
+     * @return list<array<string,string>>
+     */
+    private static function speciesList(mixed $entries): array
+    {
+        if (!is_array($entries)) {
+            return [];
+        }
+
+        $list = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $species = [];
+            foreach ($entry as $key => $value) {
+                if (is_scalar($value)) {
+                    $species[(string) $key] = (string) $value;
+                }
+            }
+            $list[] = $species;
+        }
+
+        return $list;
     }
 }

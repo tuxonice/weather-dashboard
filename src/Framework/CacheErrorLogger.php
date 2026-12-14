@@ -38,7 +38,7 @@ final class CacheErrorLogger extends AbstractLogger
             "[%s] [%s] %s: %s\n",
             date('c'),
             $this->channel,
-            strtoupper((string) $level),
+            is_scalar($level) || $level instanceof Stringable ? strtoupper((string) $level) : 'UNKNOWN',
             $rendered,
         );
 

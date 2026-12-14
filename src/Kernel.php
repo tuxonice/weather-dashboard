@@ -7,6 +7,7 @@ namespace App;
 use App\Framework\ContainerFactory;
 use App\Framework\ExceptionSubscriber;
 use App\Framework\LocaleSubscriber;
+use App\Framework\LocalizedRoutingExtension;
 use App\Framework\SecurityHeadersSubscriber;
 use App\Framework\RouteLoader;
 use Psr\Container\ContainerInterface;
@@ -21,6 +22,8 @@ use Symfony\Component\HttpKernel\TerminableInterface;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\HttpKernel\EventListener\RouterListener;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
+use Twig\Environment;
 
 /**
  * Minimal application kernel.
@@ -47,21 +50,20 @@ final class Kernel implements HttpKernelInterface, TerminableInterface
         );
 
         $routes = RouteLoader::load();
-        /** @var RequestContext $context */
-        $context = $this->container->get('router.request_context');
+        $context = $this->service('router.request_context', RequestContext::class);
         $matcher = new UrlMatcher($routes, $context);
 
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new RouterListener($matcher, new \Symfony\Component\HttpFoundation\RequestStack()));
         $dispatcher->addSubscriber(new LocaleSubscriber(
-            $this->container->get('translator'),
-            $this->container->get('twig'),
-            $this->container->get('router.request_context'),
-            $this->container->get('twig.extension.localized_routing'),
+            $this->service('translator', LocaleAwareInterface::class),
+            $this->service('twig', Environment::class),
+            $context,
+            $this->service('twig.extension.localized_routing', LocalizedRoutingExtension::class),
         ));
         $dispatcher->addSubscriber(new SecurityHeadersSubscriber());
         $dispatcher->addSubscriber(new ExceptionSubscriber(
-            $this->container->get('twig'),
+            $this->service('twig', Environment::class),
             $this->debug,
         ));
 
@@ -92,5 +94,23 @@ final class Kernel implements HttpKernelInterface, TerminableInterface
     public function getContainer(): ContainerInterface
     {
         return $this->container;
+    }
+
+    /**
+     * Fetches a service and verifies it is of the expected type.
+     *
+     * @template T of object
+     * @param class-string<T> $type
+     * @return T
+     */
+    private function service(string $id, string $type): object
+    {
+        $service = $this->container->get($id);
+
+        if (!$service instanceof $type) {
+            throw new \LogicException(sprintf('Service "%s" must be an instance of %s.', $id, $type));
+        }
+
+        return $service;
     }
 }
