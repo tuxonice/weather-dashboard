@@ -3,7 +3,7 @@
 [![CI](https://github.com/tuxonice/weather-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/tuxonice/weather-dashboard/actions/workflows/ci.yml)
 [![PHP 8.4](https://img.shields.io/badge/PHP-8.4-8892BF.svg)](https://www.php.net/)
 [![Symfony 7.1](https://img.shields.io/badge/Symfony-7.1-000000.svg?logo=symfony)](https://symfony.com/)
-[![PHPStan Level 8](https://img.shields.io/badge/PHPStan-level%208-brightgreen.svg)](https://phpstan.org/)
+[![PHPStan Level 9](https://img.shields.io/badge/PHPStan-level%209-brightgreen.svg)](https://phpstan.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Weather information dashboard for Portugal, powered by the
@@ -89,7 +89,7 @@ docu/                # Project documentation and IPMA endpoint quirks
 - **`tuxonice/ipma-api` ^0.6** as the IPMA client (with caching)
 - **`tuxonice/suncalc-php`** for astronomical calculations (sun/moon times and positions)
 - **PHPUnit 11** for unit tests
-- **PHPStan 2.1** for static analysis (level 8)
+- **PHPStan 2.1** for static analysis (level 9)
 - **PHP CodeSniffer 4.0** for code style (PSR-12)
 
 ## Development
@@ -111,7 +111,7 @@ docker compose run --rm app vendor/bin/phpunit --filter testSeverityOrdering
 
 The project uses automated checks via GitHub Actions CI:
 - **phpcs** — PSR-12 code style validation
-- **phpstan** — Static analysis (level 8)
+- **phpstan** — Static analysis (level 9)
 - **phpunit** — Unit tests with strict settings (failOnWarning, failOnRisky)
 
 ### Shell Access
