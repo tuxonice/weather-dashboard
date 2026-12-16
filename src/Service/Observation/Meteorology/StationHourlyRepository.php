@@ -87,14 +87,14 @@ final class StationHourlyRepository
             humidade: $this->floatOrNull($props['humidade'] ?? null),
             pressao: $this->floatOrNull($props['pressao'] ?? null),
             radiacao: $this->floatOrNull($props['radiacao'] ?? null),
-            latitude: (float) $coords[1],
-            longitude: (float) $coords[0],
+            latitude: is_numeric($coords[1] ?? null) ? (float) $coords[1] : 0.0,
+            longitude: is_numeric($coords[0] ?? null) ? (float) $coords[0] : 0.0,
         );
     }
 
     private function floatOrNull(mixed $value): ?float
     {
-        if ($value === null || $value === '') {
+        if (!is_scalar($value) || $value === '') {
             return null;
         }
         $float = (float) $value;
@@ -103,7 +103,7 @@ final class StationHourlyRepository
 
     private function intOrNull(mixed $value): ?int
     {
-        if ($value === null || $value === '') {
+        if (!is_scalar($value) || $value === '') {
             return null;
         }
         return (int) $value;
@@ -111,7 +111,7 @@ final class StationHourlyRepository
 
     private function stringOrNull(mixed $value): ?string
     {
-        if ($value === null) {
+        if (!is_scalar($value)) {
             return null;
         }
         $string = (string) $value;

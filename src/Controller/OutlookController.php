@@ -29,6 +29,27 @@ use Twig\Environment;
  * Leaflet map of every IPMA location coloured by Tmax, plus a table
  * grouped by region with weather type, temperatures, rainfall
  * probability and wind.
+ *
+ * @phpstan-type OutlookRow array{
+ *     global_id_local: int,
+ *     name: string,
+ *     weather_label: string,
+ *     weather_icon: string,
+ *     wind_dir_label: string,
+ *     wind_speed_label: string,
+ *     t_min: float,
+ *     t_max: float,
+ *     rain_prob: float,
+ *     rain_intensity: ?string,
+ *     color: string,
+ *     text_color: string,
+ *     temp_label: string,
+ *     uv_index: ?float,
+ *     uv_level: ?int,
+ *     uv_label: ?string,
+ *     uv_color: ?string,
+ *     uv_text_color: ?string,
+ * }
  */
 final class OutlookController
 {
@@ -50,7 +71,7 @@ final class OutlookController
     public function index(Request $request): Response
     {
         $locale = $request->getLocale();
-        $urlDay = strtolower((string) $request->attributes->get('day', 'today'));
+        $urlDay = strtolower($request->attributes->getString('day', 'today'));
 
         $dayKey = 'today';
         foreach (self::DAYS as $key => $meta) {
@@ -88,7 +109,7 @@ final class OutlookController
             $uvByLocation = $this->uvIndex->groupedByLocation();
             $forecastDateStr = $forecastDate->format('Y-m-d');
 
-            /** @var array<int, list<array<string,mixed>>> $byRegion */
+            /** @var array<int, list<OutlookRow>> $byRegion */
             $byRegion = [];
             foreach ($records as $record) {
                 $location = $locationsById[$record->globalIdLocal] ?? null;
@@ -157,7 +178,7 @@ final class OutlookController
 
     /**
      * @param list<UltravioletRiskRecord> $uvRecords
-     * @return array<string, mixed>
+     * @return OutlookRow
      */
     private function buildRow(DailyForecastByDayRecord $record, ?DistrictLocation $location, array $uvRecords, ?string $forecastDate): array
     {

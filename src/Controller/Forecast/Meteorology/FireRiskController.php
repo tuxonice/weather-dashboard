@@ -32,7 +32,7 @@ final class FireRiskController
     public function index(Request $request): Response
     {
         $locale = $request->getLocale();
-        $urlDay = strtolower((string) $request->attributes->get('day', 'today'));
+        $urlDay = strtolower($request->attributes->getString('day', 'today'));
         $dayKey = $urlDay === RouteLoader::segment('day_tomorrow', $locale) ? 'tomorrow' : 'today';
         $day = $dayKey === 'tomorrow'
             ? ForecastFireRiskDayEnum::TOMORROW

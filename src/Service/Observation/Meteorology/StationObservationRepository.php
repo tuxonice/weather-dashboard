@@ -329,7 +329,7 @@ final class StationObservationRepository
     }
 
     /**
-     * @return array<string, array<string, mixed>>
+     * @return array<array-key, mixed> Raw station blocks keyed by station ID.
      */
     private function rawForTimestamp(string $timestampLabel): array
     {

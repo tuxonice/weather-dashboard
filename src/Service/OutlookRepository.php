@@ -61,19 +61,30 @@ final class OutlookRepository
     private function hydrate(array $row): DailyForecastByDayRecord
     {
         $rainfallIntensity = $row['classPrecInt'] ?? null;
+        $winDir = $row['predWindDir'] ?? null;
 
         return new DailyForecastByDayRecord(
-            globalIdLocal: (int) $row['globalIdLocal'],
-            idWeatherType: (int) $row['idWeatherType'],
-            windSpeedClass: (int) $row['classWindSpeed'],
-            rainfallIntensity: $rainfallIntensity !== null ? (int) $rainfallIntensity : null,
-            rainfallProb: (float) ($row['probabilityOfPrecipitation'] ?? 0),
-            minTemp: (float) $row['tMin'],
-            maxTemp: (float) $row['tMax'],
-            winDir: (string) $row['predWindDir'],
-            latitude: (float) $row['latitude'],
-            longitude: (float) $row['longitude'],
+            globalIdLocal: $this->toInt($row['globalIdLocal'] ?? null),
+            idWeatherType: $this->toInt($row['idWeatherType'] ?? null),
+            windSpeedClass: $this->toInt($row['classWindSpeed'] ?? null),
+            rainfallIntensity: $rainfallIntensity !== null ? $this->toInt($rainfallIntensity) : null,
+            rainfallProb: $this->toFloat($row['probabilityOfPrecipitation'] ?? null),
+            minTemp: $this->toFloat($row['tMin'] ?? null),
+            maxTemp: $this->toFloat($row['tMax'] ?? null),
+            winDir: is_scalar($winDir) ? (string) $winDir : '',
+            latitude: $this->toFloat($row['latitude'] ?? null),
+            longitude: $this->toFloat($row['longitude'] ?? null),
         );
+    }
+
+    private function toInt(mixed $value): int
+    {
+        return is_scalar($value) ? (int) $value : 0;
+    }
+
+    private function toFloat(mixed $value): float
+    {
+        return is_scalar($value) ? (float) $value : 0.0;
     }
 
     private function parseDate(?string $value): ?DateTimeImmutable
